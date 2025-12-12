@@ -1,0 +1,69 @@
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+MemoryCaptures/
+sysinfo.txt
+
+# Asset store tools
+Assets/AssetStoreTools*
+
+# Visual Studio / VSCode / Rider / MonoDevelop
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+
+# OS generated files
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Icon?
+
+# Build outputs
+*.apk
+*.aab
+*.xcodeproj
+*.xcworkspace
+*.xcuserdata
+build/
+Builds/
+
+# Logs and crash reports
+*.log
+crash.log
+
+# Package managers
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+.pnp.*
+
+# Other temporary / generated files
+*.swp
+*.lock
+*.class
+
+# Keep the following tracked:
+# - Assets/
+# - ProjectSettings/
+# - Packages/
+# End of file
