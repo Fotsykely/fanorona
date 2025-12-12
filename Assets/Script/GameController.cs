@@ -4,7 +4,8 @@ using System.Linq;
 
 public class GameController : MonoBehaviour
 {
-    [Header("Game Settings")]
+    [Header("References")]
+    [SerializeField] private Board board;
     [SerializeField] private GameObject piecePrefab; 
 
     [Header("Board Setup")]    
@@ -19,43 +20,9 @@ public class GameController : MonoBehaviour
 
     private void InitializeGame()
     {
-        BuildGrid();
+        board.InitializeBoard();
 
         PlaceStartingPieces();
-    }
-
-    /// <summary>
-    /// Get all cases in the scene and build the board grid structure.
-    /// Based on their positions.
-    /// </summary>
-    private void BuildGrid()
-    {
-        allCases = new List<Case>(FindObjectsByType<Case>(FindObjectsSortMode.None));
-        if (allCases == null || allCases.Count == 0) return;
-
-        float eps = 0.2f;   // Tolerance for floating point comparison 
-        List<float> rowYs = new List<float>();
-
-        // Identify unique row Y positions
-        foreach (var c in allCases)
-        {
-            float y = c.transform.position.y;
-            if (!rowYs.Any(v => Mathf.Abs(v - y) < eps))    
-                rowYs.Add(y);
-        }
-
-        // Sort Y positions from top to bottom
-        rowYs = rowYs.OrderByDescending(v => v).ToList();
-
-        // Build the grid
-        foreach (var y in rowYs)
-        {
-            var rowCases = allCases
-                .Where(c => Mathf.Abs(c.transform.position.y - y) < eps)
-                .OrderBy(c => c.transform.position.x) // Sort left to right
-                .ToList();
-            boardGrid.Add(rowCases);
-        }
     }
 
     /// <summary>
@@ -63,6 +30,7 @@ public class GameController : MonoBehaviour
     /// </summary>
     private void PlaceStartingPieces()
     {
+        var boardGrid = board.BoardGrid;
         int rows = boardGrid.Count;
         if (rows == 0) return;
 
@@ -81,33 +49,39 @@ public class GameController : MonoBehaviour
                 if (r == centerRowIndex && c == centerColIndex)
                     continue;
 
-                PieceColor color;
-
-                if (r < centerRowIndex) // Top half
-                {
-                    color = PieceColor.Black;
-                }
-                else if (r > centerRowIndex) // Bottom half
-                {
-                    color = PieceColor.White;
-                }
-                else // Middle row
-                {
-                    // Alternate colors, skipping center
-                    // Left side
-                    if (c < centerColIndex)   
-                        color = (c % 2 == 0) ? PieceColor.White : PieceColor.Black;
-                    // Right side
-                    else                
-                        color = (c % 2 != 0) ? PieceColor.White : PieceColor.Black;
-                }
+                PieceColor color = GetStartingColor(centerRowIndex, r, centerColIndex, c);
 
                 SpawnPiece(currentCase, color);
             }
         }
     }
 
-    void SpawnPiece(Case targetCase, PieceColor color)
+    private static PieceColor GetStartingColor(int centerRowIndex, int r, int centerColIndex, int c)
+    {
+        PieceColor color;
+        if (r < centerRowIndex) // Top half
+        {
+            color = PieceColor.Black;
+        }
+        else if (r > centerRowIndex) // Bottom half
+        {
+            color = PieceColor.White;
+        }
+        else // Middle row
+        {
+            // Alternate colors, skipping center
+            // Left side
+            if (c < centerColIndex)
+                color = (c % 2 == 0) ? PieceColor.White : PieceColor.Black;
+            // Right side
+            else
+                color = (c % 2 != 0) ? PieceColor.White : PieceColor.Black;
+        }
+
+        return color;
+    }
+
+    private void SpawnPiece(Case targetCase, PieceColor color)
     {
         GameObject newPieceObj = Instantiate(piecePrefab, targetCase.transform);
         newPieceObj.transform.localPosition = Vector3.zero;
