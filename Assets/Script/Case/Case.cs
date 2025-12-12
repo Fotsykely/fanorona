@@ -3,19 +3,24 @@ using System.Collections.Generic;
 
 public class Case : MonoBehaviour
 {
-    public Piece occupiedBy;
+    [SerializeField] private Piece occupiedBy;
 
     // list of neighboring cases
-    public List<Case> neighbors = new List<Case>();
-    private bool IsOccupied => occupiedBy != null;
+    [SerializeField] private List<Case> neighbors = new List<Case>();
+    
+    public Piece OccupiedBy { get => occupiedBy; set => occupiedBy = value; }
+    public List<Case> Neighbors { get => neighbors; set => neighbors = value; }
+
+    public bool IsOccupied => OccupiedBy != null;
 
     //Attach a piece to this case
     public void SetPiece(Piece piece)
     {
-        occupiedBy = piece;
+        OccupiedBy = piece;
         if (piece != null)
         {
             piece.CurrentCase = this;
+            
             piece.transform.position = this.transform.position;
         }
     }
