@@ -4,89 +4,105 @@ using System.Linq;
 
 public class GameController : MonoBehaviour
 {
-    public GameObject piecePrefab; 
-    public List<Case> allCases = new List<Case>();
+    [Header("Game Settings")]
+    [SerializeField] private GameObject piecePrefab; 
+
+    [Header("Board Setup")]    
+    [SerializeField] private List<Case> allCases = new List<Case>();
+
+    private List<List<Case>> boardGrid = new List<List<Case>>();
 
     void Start()
     {
-        SetupBoard();
+        InitializeGame();
     }
 
-    void SetupBoard()
+    private void InitializeGame()
+    {
+        BuildGrid();
+
+        PlaceStartingPieces();
+    }
+
+    /// <summary>
+    /// Get all cases in the scene and build the board grid structure.
+    /// Based on their positions.
+    /// </summary>
+    private void BuildGrid()
     {
         allCases = new List<Case>(FindObjectsByType<Case>(FindObjectsSortMode.None));
         if (allCases == null || allCases.Count == 0) return;
 
-        // 1. Augmentation de la tolérance (0.2f) pour gérer le placement manuel imparfait
-        float eps = 0.2f; 
+        float eps = 0.2f;   // Tolerance for floating point comparison 
         List<float> rowYs = new List<float>();
-        
+
+        // Identify unique row Y positions
         foreach (var c in allCases)
         {
             float y = c.transform.position.y;
-            // On vérifie si on a déjà une ligne à cette hauteur (à peu près)
-            if (!rowYs.Any(v => Mathf.Abs(v - y) < eps))
+            if (!rowYs.Any(v => Mathf.Abs(v - y) < eps))    
                 rowYs.Add(y);
         }
 
-        // On trie les Y du haut vers le bas
+        // Sort Y positions from top to bottom
         rowYs = rowYs.OrderByDescending(v => v).ToList();
 
-        // On construit la grille
-        List<List<Case>> grid = new List<List<Case>>();
+        // Build the grid
         foreach (var y in rowYs)
         {
             var rowCases = allCases
                 .Where(c => Mathf.Abs(c.transform.position.y - y) < eps)
-                .OrderBy(c => c.transform.position.x) // Tri gauche -> droite
+                .OrderBy(c => c.transform.position.x) // Sort left to right
                 .ToList();
-            grid.Add(rowCases);
+            boardGrid.Add(rowCases);
         }
+    }
 
-        int rows = grid.Count;
-        Debug.Log($"Grille détectée : {rows} lignes.");
+    /// <summary>
+    /// Place starting pieces on the board according to game rules.
+    /// </summary>
+    private void PlaceStartingPieces()
+    {
+        int rows = boardGrid.Count;
+        if (rows == 0) return;
 
-        // 2. Placement des pièces
+        int centerRowIndex = rows / 2;
+
         for (int r = 0; r < rows; r++)
         {
-            for (int c = 0; c < grid[r].Count; c++)
-            {
-                Case current = grid[r][c];
+            int cols = boardGrid[r].Count;
+            int centerColIndex = cols / 2;
 
-                // --- CORRECTION PRINCIPALE : LE CENTRE VIDE ---
-                // Si on est à la ligne du milieu (index 2) et colonne du milieu (index 4)
-                if (r == 2 && c == 4) 
-                {
-                    continue; // On passe au suivant sans créer de pièce
-                }
+            for (int c = 0; c < cols; c++)
+            {
+                Case currentCase = boardGrid[r][c];
+
+                // Skip the center case
+                if (r == centerRowIndex && c == centerColIndex)
+                    continue;
 
                 PieceColor color;
 
-                // Les 2 lignes du HAUT (0 et 1) -> TOUT NOIR
-                if (r < 2) 
+                if (r < centerRowIndex) // Top half
                 {
                     color = PieceColor.Black;
                 }
-                // Les 2 lignes du BAS (3 et 4) -> TOUT BLANC
-                else if (r > 2) 
+                else if (r > centerRowIndex) // Bottom half
                 {
                     color = PieceColor.White;
                 }
-                // La ligne du MILIEU (2) -> ALTERNANCE
-                else 
+                else // Middle row
                 {
-                    // Motif classique Fanorona : Blanc, Noir, Blanc, Noir, [VIDE], Noir, Blanc, Noir, Blanc
-                    // Indices : 0, 1, 2, 3, [4], 5, 6, 7, 8
-                    
-                    // Partie gauche (0,1,2,3)
-                    if (c < 4) 
+                    // Alternate colors, skipping center
+                    // Left side
+                    if (c < centerColIndex)   
                         color = (c % 2 == 0) ? PieceColor.White : PieceColor.Black;
-                    // Partie droite (5,6,7,8) - on inverse pour la symétrie ou on continue
-                    else 
+                    // Right side
+                    else                
                         color = (c % 2 != 0) ? PieceColor.White : PieceColor.Black;
                 }
 
-                SpawnPiece(current, color);
+                SpawnPiece(currentCase, color);
             }
         }
     }
