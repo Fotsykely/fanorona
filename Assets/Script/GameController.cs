@@ -1,12 +1,10 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System.Linq; // Nécessaire pour le tri
+using System.Linq;
 
 public class GameController : MonoBehaviour
 {
     public GameObject piecePrefab; 
-    
-    // Liste pour stocker toutes les cases trouvées
     public List<Case> allCases = new List<Case>();
 
     void Start()
@@ -16,54 +14,92 @@ public class GameController : MonoBehaviour
 
     void SetupBoard()
     {
-        // 1. Trouver toutes les cases dans la scène
         allCases = new List<Case>(FindObjectsByType<Case>(FindObjectsSortMode.None));
+        if (allCases == null || allCases.Count == 0) return;
 
-        // 2. Trier les cases pour avoir un ordre logique (Haut-Gauche vers Bas-Droite)
-        // On trie par Y décroissant (du haut vers le bas), puis par X croissant
-        allCases = allCases.OrderByDescending(c => c.transform.position.y)
-                           .ThenBy(c => c.transform.position.x)
-                           .ToList();
-
-        // 3. Placer les pièces selon les règles du Fanorona (45 cases)
-        for (int i = 0; i < allCases.Count; i++)
+        // 1. Augmentation de la tolérance (0.2f) pour gérer le placement manuel imparfait
+        float eps = 0.2f; 
+        List<float> rowYs = new List<float>();
+        
+        foreach (var c in allCases)
         {
-            Case currentCase = allCases[i];
+            float y = c.transform.position.y;
+            // On vérifie si on a déjà une ligne à cette hauteur (à peu près)
+            if (!rowYs.Any(v => Mathf.Abs(v - y) < eps))
+                rowYs.Add(y);
+        }
 
-            // Les 2 premières lignes (indices 0 à 17) -> NOIRS
-            if (i < 18) 
+        // On trie les Y du haut vers le bas
+        rowYs = rowYs.OrderByDescending(v => v).ToList();
+
+        // On construit la grille
+        List<List<Case>> grid = new List<List<Case>>();
+        foreach (var y in rowYs)
+        {
+            var rowCases = allCases
+                .Where(c => Mathf.Abs(c.transform.position.y - y) < eps)
+                .OrderBy(c => c.transform.position.x) // Tri gauche -> droite
+                .ToList();
+            grid.Add(rowCases);
+        }
+
+        int rows = grid.Count;
+        Debug.Log($"Grille détectée : {rows} lignes.");
+
+        // 2. Placement des pièces
+        for (int r = 0; r < rows; r++)
+        {
+            for (int c = 0; c < grid[r].Count; c++)
             {
-                SpawnPiece(currentCase, PieceColor.Black);
-            }
-            // Les 2 dernières lignes (indices 27 à 44) -> BLANCS
-            else if (i >= 27)
-            {
-                SpawnPiece(currentCase, PieceColor.White);
-            }
-            // La ligne du milieu (indices 18 à 26) -> ALTERNANCE
-            else
-            {
-                // Pair = Blanc, Impair = Noir (ou inversement selon ta préférence)
-                if (i % 2 == 0) SpawnPiece(currentCase, PieceColor.White);
-                else SpawnPiece(currentCase, PieceColor.Black);
+                Case current = grid[r][c];
+
+                // --- CORRECTION PRINCIPALE : LE CENTRE VIDE ---
+                // Si on est à la ligne du milieu (index 2) et colonne du milieu (index 4)
+                if (r == 2 && c == 4) 
+                {
+                    continue; // On passe au suivant sans créer de pièce
+                }
+
+                PieceColor color;
+
+                // Les 2 lignes du HAUT (0 et 1) -> TOUT NOIR
+                if (r < 2) 
+                {
+                    color = PieceColor.Black;
+                }
+                // Les 2 lignes du BAS (3 et 4) -> TOUT BLANC
+                else if (r > 2) 
+                {
+                    color = PieceColor.White;
+                }
+                // La ligne du MILIEU (2) -> ALTERNANCE
+                else 
+                {
+                    // Motif classique Fanorona : Blanc, Noir, Blanc, Noir, [VIDE], Noir, Blanc, Noir, Blanc
+                    // Indices : 0, 1, 2, 3, [4], 5, 6, 7, 8
+                    
+                    // Partie gauche (0,1,2,3)
+                    if (c < 4) 
+                        color = (c % 2 == 0) ? PieceColor.White : PieceColor.Black;
+                    // Partie droite (5,6,7,8) - on inverse pour la symétrie ou on continue
+                    else 
+                        color = (c % 2 != 0) ? PieceColor.White : PieceColor.Black;
+                }
+
+                SpawnPiece(current, color);
             }
         }
     }
 
     void SpawnPiece(Case targetCase, PieceColor color)
     {
-        // Créer la pièce
-        GameObject newPieceObj = Instantiate(piecePrefab);
-        Piece pieceScript = newPieceObj.GetComponent<Piece>();
+        GameObject newPieceObj = Instantiate(piecePrefab, targetCase.transform);
+        newPieceObj.transform.localPosition = Vector3.zero;
         
-        // Initialiser
+        Piece pieceScript = newPieceObj.GetComponent<Piece>();
         pieceScript.Initialize(color);
         
-        // Placer sur la case (ceci appelle ton SetPiece corrigé)
         targetCase.SetPiece(pieceScript);
-        
-        // Organisation dans la hiérarchie
-        newPieceObj.transform.SetParent(targetCase.transform);
-        newPieceObj.name = "Piece_" + targetCase.transform.position.x + "_" + targetCase.transform.position.y;
+        newPieceObj.name = $"Piece_{color}";
     }
 }
