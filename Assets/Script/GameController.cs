@@ -96,7 +96,7 @@ public class GameController : MonoBehaviour
     {
         if (piece.Color != currentPlayer)
         {
-            Debug.Log($"Ce n'est pas encore ton tour, c'est au {currentPlayer} de joué.");
+            Debug.Log($"It's not your turn, it's {currentPlayer} to play.");
             return;
         }
 
