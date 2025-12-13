@@ -92,9 +92,14 @@ public class GameController : MonoBehaviour
 
     public void SelectPiece(Piece piece)
     {
+        // Deselect previous piece if any
+        if (selectedPiece != null)
+        {
+            selectedPiece.SetSelected(false);
+        }
+        
         selectedPiece = piece;
-
-        Debug.Log($"Selected piece of color: {piece.Color} at case: {piece.CurrentCase}");
+        selectedPiece.SetSelected(true);
     }
 
     public void OnCaseClicked(Case clickedCase)
@@ -102,10 +107,9 @@ public class GameController : MonoBehaviour
         if (selectedPiece != null && !clickedCase.IsOccupied)
         {
             MovePiece(selectedPiece, clickedCase);
+            selectedPiece.SetSelected(false);
             selectedPiece = null; // Deselect after move
         }
-
-        Debug.Log($"Clicked on case: {clickedCase}");
     }
 
     private void MovePiece(Piece piece, Case targetCase)
@@ -117,7 +121,5 @@ public class GameController : MonoBehaviour
         }
 
         targetCase.SetPiece(piece);
-
-        Debug.Log($"Moved piece of color: {piece.Color} to case: {targetCase}");
     }
 }
