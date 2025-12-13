@@ -11,20 +11,15 @@ public class Piece : MonoBehaviour
 {
     private PieceColor color;
     private Case currentCase;
-    private SpriteRenderer contourRenderer;
+    [SerializeField] private SpriteRenderer contourRenderer;
 
     public PieceColor Color { get => color; protected set => color = value; }
     public Case CurrentCase { get => currentCase; set => currentCase = value; }
 
     private void Awake()
     {
-        // Get The child named SelectionContour
-        Transform contourTransform = transform.Find("SelectionContour");
-        if (contourTransform != null)
-        {
-            contourRenderer = contourTransform.GetComponent<SpriteRenderer>();
+        if (contourRenderer != null)
             contourRenderer.enabled = false;
-        }
     }
 
     public void Initialize(PieceColor pieceColor)

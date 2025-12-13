@@ -105,6 +105,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fda3af1d621d4660b3318d0741cac5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Piece
+  contourRenderer: {fileID: 3328588832603931933}
 --- !u!1 &5471233816087385108
 GameObject:
   m_ObjectHideFlags: 0
