@@ -20,9 +20,4 @@ public class Piece : MonoBehaviour
         Color = pieceColor;
         GetComponent<SpriteRenderer>().color = (pieceColor == PieceColor.White) ? UnityEngine.Color.white : UnityEngine.Color.black;
     }
-
-    private void OnMouseDown()
-    {
-        FindAnyObjectByType<GameController>().SelectPiece(this);
-    }
 }

@@ -28,6 +28,15 @@ public class Case : MonoBehaviour
 
     private void OnMouseDown()
     {
-        FindAnyObjectByType<GameController>().OnCaseClicked(this);
+        GameController gameController = FindAnyObjectByType<GameController>();
+        
+        if (IsOccupied)
+        {
+            gameController.SelectPiece(OccupiedBy);
+        }
+        else
+        {
+            gameController.OnCaseClicked(this);
+        }
     }
 }
