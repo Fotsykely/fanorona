@@ -24,4 +24,9 @@ public class Case : MonoBehaviour
             piece.transform.position = this.transform.position;
         }
     }
+
+    private void OnMouseDown()
+    {
+        FindAnyObjectByType<GameController>().OnCaseClicked(this);
+    }
 }

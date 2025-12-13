@@ -8,10 +8,7 @@ public class GameController : MonoBehaviour
     [SerializeField] private Board board;
     [SerializeField] private GameObject piecePrefab; 
 
-    [Header("Board Setup")]    
-    [SerializeField] private List<Case> allCases = new List<Case>();
-
-    private List<List<Case>> boardGrid = new List<List<Case>>();
+    private Piece selecetedPiece;
 
     void Start()
     {
@@ -91,5 +88,34 @@ public class GameController : MonoBehaviour
         
         targetCase.SetPiece(pieceScript);
         newPieceObj.name = $"Piece_{color}";
+    }
+
+    public void SelectPiece(Piece piece)
+    {
+        selecetedPiece = piece;
+        Debug.Log($"Selected piece: {piece.name}");
+    }
+
+    public void OnCaseClicked(Case clickedCase)
+    {
+        if (selecetedPiece != null)
+        {
+            Debug.Log($"Moving piece {selecetedPiece.name} to case {clickedCase.name}");
+
+            MovePiece(selecetedPiece, clickedCase);
+            selecetedPiece = null; // Deselect after move
+        }
+    }
+
+    private void MovePiece(Piece piece, Case targetCase)
+    {
+        // Implement piece movement logic here
+        if (piece.CurrentCase != null)
+        {
+            piece.CurrentCase.OccupiedBy = null;
+        }
+
+        targetCase.SetPiece(piece);
+        Debug.Log($"Moved piece to {targetCase.name}");
     }
 }
