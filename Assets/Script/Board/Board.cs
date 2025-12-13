@@ -41,6 +41,8 @@ public class Board : MonoBehaviour
                 .ToList();
             BoardGrid.Add(rowCases);
         }
+
+        LinkNeighbors();
     }
 
     /// <summary>
@@ -56,5 +58,45 @@ public class Board : MonoBehaviour
             return BoardGrid[row][col];
         }
         return null;
+    }
+
+    /// <summary>
+    /// Link neighboring cases based on board rules.
+    /// </summary>
+    private void LinkNeighbors()
+    {
+        int numRows = BoardGrid.Count;
+        for (int r = 0; r < numRows; r++)
+        {
+            int numCols = BoardGrid[r].Count;
+            for (int c = 0; c < numCols; c++)
+            {
+                Case currentCase = BoardGrid[r][c];
+                currentCase.Neighbors.Clear();
+
+                // Check hozizontal and vertical neighbors
+                AddNeighborIfValid(currentCase, r - 1, c); // Up
+                AddNeighborIfValid(currentCase, r + 1, c); // Down
+                AddNeighborIfValid(currentCase, r, c - 1); // Left
+                AddNeighborIfValid(currentCase, r, c + 1); // Right
+
+                if ((r + c) % 2 == 0) // Diagonal neighbors only for even (r+c)
+                {
+                    AddNeighborIfValid(currentCase, r - 1, c - 1); // Up-Left
+                    AddNeighborIfValid(currentCase, r - 1, c + 1); // Up-Right
+                    AddNeighborIfValid(currentCase, r + 1, c - 1); // Down-Left
+                    AddNeighborIfValid(currentCase, r + 1, c + 1); // Down-Right
+                }
+            }
+        }
+    }
+
+    private void AddNeighborIfValid(Case currentCase, int r, int c)
+    {
+        Case neighbor = GetCase(r, c);
+        if (neighbor != null)
+        {
+            currentCase.Neighbors.Add(neighbor);
+        }
     }
 }

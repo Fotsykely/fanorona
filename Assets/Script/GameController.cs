@@ -106,9 +106,16 @@ public class GameController : MonoBehaviour
     {
         if (selectedPiece != null && !clickedCase.IsOccupied)
         {
-            MovePiece(selectedPiece, clickedCase);
-            selectedPiece.SetSelected(false);
-            selectedPiece = null; // Deselect after move
+            if (selectedPiece.CurrentCase.Neighbors.Contains(clickedCase))
+            {
+                MovePiece(selectedPiece, clickedCase);
+                selectedPiece.SetSelected(false);
+                selectedPiece = null; // Deselect after move
+            }
+            else
+            {
+                Debug.Log("Invalid move: Target case is not a neighbor.");
+            }
         }
     }
 

@@ -39,4 +39,17 @@ public class Case : MonoBehaviour
             gameController.OnCaseClicked(this);
         }
     }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (neighbors != null)
+        {
+            Gizmos.color = Color.cyan;
+            foreach (var neighbor in neighbors)
+            {
+                if (neighbor != null)
+                    Gizmos.DrawLine(transform.position, neighbor.transform.position);
+            }
+        }
+    }
 }
