@@ -21,7 +21,8 @@ public class Case : MonoBehaviour
         {
             piece.CurrentCase = this;
             
-            piece.transform.position = this.transform.position;
+            piece.transform.SetParent(this.transform);
+            piece.transform.localPosition = Vector3.zero;
         }
     }
 

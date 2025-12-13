@@ -8,7 +8,7 @@ public class GameController : MonoBehaviour
     [SerializeField] private Board board;
     [SerializeField] private GameObject piecePrefab; 
 
-    private Piece selecetedPiece;
+    private Piece selectedPiece;
 
     void Start()
     {
@@ -92,19 +92,20 @@ public class GameController : MonoBehaviour
 
     public void SelectPiece(Piece piece)
     {
-        selecetedPiece = piece;
-        Debug.Log($"Selected piece: {piece.name}");
+        selectedPiece = piece;
+
+        Debug.Log($"Selected piece of color: {piece.Color} at case: {piece.CurrentCase}");
     }
 
     public void OnCaseClicked(Case clickedCase)
     {
-        if (selecetedPiece != null)
+        if (selectedPiece != null && !clickedCase.IsOccupied)
         {
-            Debug.Log($"Moving piece {selecetedPiece.name} to case {clickedCase.name}");
-
-            MovePiece(selecetedPiece, clickedCase);
-            selecetedPiece = null; // Deselect after move
+            MovePiece(selectedPiece, clickedCase);
+            selectedPiece = null; // Deselect after move
         }
+
+        Debug.Log($"Clicked on case: {clickedCase}");
     }
 
     private void MovePiece(Piece piece, Case targetCase)
@@ -116,6 +117,7 @@ public class GameController : MonoBehaviour
         }
 
         targetCase.SetPiece(piece);
-        Debug.Log($"Moved piece to {targetCase.name}");
+
+        Debug.Log($"Moved piece of color: {piece.Color} to case: {targetCase}");
     }
 }
