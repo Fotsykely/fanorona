@@ -9,6 +9,7 @@ public class GameController : MonoBehaviour
     [SerializeField] private GameObject piecePrefab; 
 
     private Piece selectedPiece;
+    private PieceColor currentPlayer;
 
     void Start()
     {
@@ -20,6 +21,7 @@ public class GameController : MonoBehaviour
         board.InitializeBoard();
 
         PlaceStartingPieces();
+        currentPlayer = PieceColor.White; // White starts first
     }
 
     /// <summary>
@@ -92,6 +94,12 @@ public class GameController : MonoBehaviour
 
     public void SelectPiece(Piece piece)
     {
+        if (piece.Color != currentPlayer)
+        {
+            Debug.Log($"Ce n'est pas encore ton tour, c'est au {currentPlayer} de joué.");
+            return;
+        }
+
         // Deselect previous piece if any
         if (selectedPiece != null)
         {
@@ -111,6 +119,8 @@ public class GameController : MonoBehaviour
                 MovePiece(selectedPiece, clickedCase);
                 selectedPiece.SetSelected(false);
                 selectedPiece = null; // Deselect after move
+
+                SwicthTurn();
             }
             else
             {
@@ -128,5 +138,10 @@ public class GameController : MonoBehaviour
         }
 
         targetCase.SetPiece(piece);
+    }
+
+    private void SwicthTurn()
+    {
+        currentPlayer = (currentPlayer == PieceColor.White) ? PieceColor.Black : PieceColor.White;
     }
 }
