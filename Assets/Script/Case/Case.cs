@@ -39,7 +39,7 @@ public class Case : MonoBehaviour
     {
         GameController gameController = FindAnyObjectByType<GameController>();
         
-        if (IsOccupied)
+        if (IsOccupied && gameController.enabled)
         {
             gameController.SelectPiece(OccupiedBy);
         }

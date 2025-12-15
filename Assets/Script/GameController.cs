@@ -170,7 +170,7 @@ public class GameController : MonoBehaviour
             // On vérifie si un autre coup est possible
             if (CanCaptureAgain(piece))
             {
-                Debug.Log("Prise multiple possible ! Continuez à jouer.");
+                Debug.Log("More captures possible! Continue chaining.");
                 isChaining = true;
                 // On garde la pièce sélectionnée
                 selectedPiece = piece;
