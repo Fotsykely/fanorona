@@ -32,3 +32,8 @@ le nombre de pions de chaque joueur restant sur le plateau ;
 leur disposition sur le plateau : au centre ou sur les bords.
 En fin de partie, c'est un jeu de vitesse qui se joue : chaque joueur doit avancer ses pions vers le centre du plateau pour être en sécurité. En cas d'approche, le joueur au centre a plus de possibilités de fuite ou de prise que le joueur acculé au bord, ou pire, dans le coin. Il faut dans cette phase piéger les pions adverses en les poussant irrémédiablement vers les bords où ils seront inoffensifs, car ne pouvant plus effectuer de prise. Dans des positions délicates, des pions peuvent être sacrifiés pour acculer son adversaire vers le bord, par prise arrière. Il arrive néanmoins que les deux adversaires se trouvent au centre, dans des positions symétriques où aucune possibilité de victoire n'apparait ni pour l'un ni pour l'autre. Il reste en général toujours une possibilité de victoire en jouant finement.
 
+Tant que le pion joué est capable de capturer des poins adverses, il peut dans le même tour enchaîner plusieurs prises en changeant à chaque fois de direction.
+
+Dans son mouvement, il ne peut revenir sur une place qu'il a déjà occupée, mais peut passer sur des intersections déjà occupées par des pions adverses pris au cours de ce même coup.
+
+fanorona Dans l'exemple ci-contre, le pion noir, en reculant lors de son premier mouvement, capturera les 2 pions blancs « 1 ». Puis, ce même pion noir pourra enchaîner par un deuxième mouvement qui lui permettra de capturer les 3 pions blancs « 2 ». Enfin, lors d'un dernier mouvement, le pion noir capturera les 3 pions blancs « 3 ». Au final, 8 pions capturés en un seul coup !
