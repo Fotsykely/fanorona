@@ -116,7 +116,13 @@ public class GameController : MonoBehaviour
         {
             if (selectedPiece.CurrentCase.Neighbors.Contains(clickedCase))
             {
+                // Save the starting case before moving piece
+                Case startCase = selectedPiece.CurrentCase;
+
                 MovePiece(selectedPiece, clickedCase);
+
+                HandleCapture(startCase, clickedCase);
+
                 selectedPiece.SetSelected(false);
                 selectedPiece = null; // Deselect after move
 
@@ -140,6 +146,76 @@ public class GameController : MonoBehaviour
         targetCase.SetPiece(piece);
     }
 
+
+    private void HandleCapture(Case startCase, Case endCase)
+    {
+        int rowDiff = endCase.Row - startCase.Row;
+        int colDiff = endCase.Col - startCase.Col;
+
+        // Verify percussion capture
+        List<Piece> percussionCaptured = CheckLineCapture(endCase, rowDiff, colDiff, currentPlayer);
+
+        // Verify aspiration capture
+        List<Piece> aspirationCaptured = CheckLineCapture(startCase, -rowDiff, -colDiff, currentPlayer);
+
+        // NOTE: In the rule of fanorona, if both captures are possible, only one can be chosen.
+        // Here we prioritize percussion capture over aspiration capture. Adjust as needed.
+        // TODO: Implement player choice if both captures are possible.
+        if (percussionCaptured.Count > 0)
+        {
+            RemovePieces(percussionCaptured);
+        }
+        else if (aspirationCaptured.Count > 0)
+        {
+            RemovePieces(aspirationCaptured);
+        }
+    }
+
+    /// <summary>
+    /// Check for capturable pieces in a line from the start case in the given direction.
+    /// </summary>
+    private List<Piece> CheckLineCapture(Case startCase, int rowDif, int colDiff, PieceColor attackerColor)
+    {
+        List<Piece> capturedPieces = new List<Piece>();
+
+        int currentRow = startCase.Row + rowDif;
+        int currentCol = startCase.Col + colDiff;
+
+        while (true)
+        {
+            Case currentCase = board.GetCase(currentRow, currentCol);
+            if (currentCase == null || !currentCase.IsOccupied)
+                break;
+
+            Piece currentPiece = currentCase.OccupiedBy;
+            if (currentPiece.Color != attackerColor)
+            {
+                capturedPieces.Add(currentPiece);
+            }
+            else
+            {
+                break; // Stop if we reach a piece of the same color
+            }
+
+            currentRow += rowDif;
+            currentCol += colDiff;
+        }
+
+        return capturedPieces;
+    }
+
+    private void RemovePieces(List<Piece> pieces)
+    {
+        foreach (var piece in pieces)
+        {
+            if (piece.CurrentCase != null)
+            {
+                piece.CurrentCase.OccupiedBy = null;
+            }
+            Destroy(piece.gameObject);
+        }
+    }
+ 
     private void SwicthTurn()
     {
         currentPlayer = (currentPlayer == PieceColor.White) ? PieceColor.Black : PieceColor.White;

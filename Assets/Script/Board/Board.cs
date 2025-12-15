@@ -42,6 +42,15 @@ public class Board : MonoBehaviour
             BoardGrid.Add(rowCases);
         }
 
+        // Set coordinates for each case
+        for (int r = 0; r < BoardGrid.Count; r++)
+        {
+            for (int c = 0; c < BoardGrid[r].Count; c++)
+            {
+                BoardGrid[r][c].SetCoordinates(r, c);
+            }
+        }
+
         LinkNeighbors();
     }
 

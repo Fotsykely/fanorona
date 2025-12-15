@@ -13,6 +13,9 @@ public class Case : MonoBehaviour
 
     public bool IsOccupied => OccupiedBy != null;
 
+    public int Row { get; private set; }
+    public int Col { get; private set; }
+
     //Attach a piece to this case
     public void SetPiece(Piece piece)
     {
@@ -24,6 +27,12 @@ public class Case : MonoBehaviour
             piece.transform.SetParent(this.transform);
             piece.transform.localPosition = Vector3.zero;
         }
+    }
+
+    public void SetCoordinates(int row, int col)
+    {
+        Row = row;
+        Col = col;
     }
 
     private void OnMouseDown()
