@@ -98,7 +98,7 @@ public class GameController : MonoBehaviour
     public void SelectPiece(Piece piece)
     {
         // can't select other pieces if chaining or not your turn
-        if (piece.Color != currentPlayer && isChaining)
+        if (piece.Color != currentPlayer && !isChaining)
         {
             Debug.Log($"It's not your turn, it's {currentPlayer} to play.");
             return;
