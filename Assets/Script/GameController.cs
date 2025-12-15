@@ -189,7 +189,7 @@ public class GameController : MonoBehaviour
         selectedPiece.SetSelected(false);
         selectedPiece = null;
 
-        SwicthTurn();
+        SwitchTurn();
     }
 
     private void MovePiece(Piece piece, Case targetCase)
@@ -313,7 +313,7 @@ public class GameController : MonoBehaviour
         return false;
     }
  
-    private void SwicthTurn()
+    private void SwitchTurn()
     {
         currentPlayer = (currentPlayer == PieceColor.White) ? PieceColor.Black : PieceColor.White;
     }
