@@ -114,25 +114,35 @@ public class GameController : MonoBehaviour
     {
         if (selectedPiece != null && !clickedCase.IsOccupied)
         {
-            if (selectedPiece.CurrentCase.Neighbors.Contains(clickedCase))
+            if (IsValidMove(selectedPiece.CurrentCase, clickedCase))
             {
-                // Save the starting case before moving piece
-                Case startCase = selectedPiece.CurrentCase;
-
-                MovePiece(selectedPiece, clickedCase);
-
-                HandleCapture(startCase, clickedCase);
-
-                selectedPiece.SetSelected(false);
-                selectedPiece = null; // Deselect after move
-
-                SwicthTurn();
+                MoveAndCapture(selectedPiece, clickedCase);
             }
             else
             {
                 Debug.Log("Invalid move: Target case is not a neighbor.");
             }
         }
+    }
+
+    private bool IsValidMove(Case startCase, Case endCase)
+    {
+        return startCase.Neighbors.Contains(endCase);
+    }
+
+    private void MoveAndCapture(Piece piece, Case targetCase)
+    {
+        // Save the starting case before moving piece
+        Case startCase = piece.CurrentCase;
+
+        MovePiece(piece, targetCase);
+
+        HandleCapture(startCase, targetCase);
+
+        selectedPiece.SetSelected(false);
+        selectedPiece = null; // Deselect after move
+
+        SwicthTurn();
     }
 
     private void MovePiece(Piece piece, Case targetCase)
