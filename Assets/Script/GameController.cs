@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Collections;
 using System.Linq;
 using System;
 
@@ -278,6 +279,9 @@ public class GameController : MonoBehaviour
             }
             Destroy(piece.gameObject);
         }
+
+        // After removing pieces, check for win condition
+        StartCoroutine(WaitAndCheckWinCondition());
     }
 
     /// <summary>
@@ -316,5 +320,45 @@ public class GameController : MonoBehaviour
     private void SwitchTurn()
     {
         currentPlayer = (currentPlayer == PieceColor.White) ? PieceColor.Black : PieceColor.White;
+    }
+
+    private IEnumerator WaitAndCheckWinCondition()
+    {
+        // Wait for the end of the frame to ensure all destructions are accounted for
+        yield return new WaitForEndOfFrame();
+        CheckWinCondition();
+    }
+
+    private void CheckWinCondition()
+    {
+        var allPieces = FindObjectsByType<Piece>(FindObjectsSortMode.None);
+
+        int whiteCount = allPieces.Count(p => p.Color == PieceColor.White);
+        int blackCount = allPieces.Count(p => p.Color == PieceColor.Black);
+
+        if (whiteCount == 0)
+        {
+            Debug.Log("Black wins!");
+            EndGame("Black wins!");
+        }
+        else if (blackCount == 0)
+        {
+            Debug.Log("White wins!");
+            EndGame("White wins!");
+        }
+        else if (whiteCount == 1 && blackCount == 1)
+        {
+            Debug.Log("It's a draw!");
+            EndGame("It's a draw!");
+        }
+    }
+
+    private void EndGame(string message)
+    {
+        // TODO: Add end game UI here
+        Debug.Log($"FIN DE PARTIE : {message}");
+        
+        // Disable the script to prevent further clicks
+        this.enabled = false; 
     }
 }
