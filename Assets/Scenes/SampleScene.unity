@@ -563,7 +563,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.5108256
+      value: 3.55
       objectReference: {fileID: 0}
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.y
@@ -625,7 +625,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.5837147
+      value: 3.55
       objectReference: {fileID: 0}
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1404,7 +1404,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.559418
+      value: 3.55
       objectReference: {fileID: 0}
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1714,7 +1714,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.5108256
+      value: 3.55
       objectReference: {fileID: 0}
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2086,7 +2086,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.5594184
+      value: 3.55
       objectReference: {fileID: 0}
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2603,7 +2603,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameController
   board: {fileID: 1959654530}
   piecePrefab: {fileID: 820733783482827188, guid: 5c7aeb842188c4f7b943dfed70d1670c, type: 3}
-  allCases: []
 --- !u!4 &1799586596
 Transform:
   m_ObjectHideFlags: 0
@@ -3041,6 +3040,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2146542035}
     m_Modifications:
+    - target: {fileID: -5099460809404259604, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
+      propertyPath: m_Radius
+      value: 0.37
+      objectReference: {fileID: 0}
     - target: {fileID: 4198636559814648148, guid: 74d5a75e0c31b4a009eeb8126c8b64be, type: 3}
       propertyPath: m_LocalPosition.x
       value: -2.36

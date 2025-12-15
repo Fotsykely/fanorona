@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
+using System;
 
 public class GameController : MonoBehaviour
 {
@@ -10,6 +11,8 @@ public class GameController : MonoBehaviour
 
     private Piece selectedPiece;
     private PieceColor currentPlayer;
+    private bool isChaining = false;
+    private Vector2Int lastMoveDirection;
 
     void Start()
     {
@@ -94,7 +97,8 @@ public class GameController : MonoBehaviour
 
     public void SelectPiece(Piece piece)
     {
-        if (piece.Color != currentPlayer)
+        // can't select other pieces if chaining or not your turn
+        if (piece.Color != currentPlayer && isChaining)
         {
             Debug.Log($"It's not your turn, it's {currentPlayer} to play.");
             return;
@@ -116,6 +120,19 @@ public class GameController : MonoBehaviour
         {
             if (IsValidMove(selectedPiece.CurrentCase, clickedCase))
             {
+                if (isChaining)
+                {
+                    // In chaining mode, prevent moving in the same direction as last move
+                    int rowDiff = clickedCase.Row - selectedPiece.CurrentCase.Row;
+                    int colDiff = clickedCase.Col - selectedPiece.CurrentCase.Col;
+                    Vector2Int moveDirection = new Vector2Int(rowDiff, colDiff);
+
+                    if (moveDirection == lastMoveDirection)
+                    {
+                        Debug.Log("Invalid move: Cannot move in the same direction as the last capture during chaining.");
+                        return;
+                    }
+                }
                 MoveAndCapture(selectedPiece, clickedCase);
             }
             else
@@ -135,12 +152,42 @@ public class GameController : MonoBehaviour
         // Save the starting case before moving piece
         Case startCase = piece.CurrentCase;
 
+        // Determine move direction
+        int rowDiff = targetCase.Row - startCase.Row;
+        int colDiff = targetCase.Col - startCase.Col;
+        Vector2Int currentMoveDirection = new Vector2Int(rowDiff, colDiff);
+
         MovePiece(piece, targetCase);
 
-        HandleCapture(startCase, targetCase);
+        bool hasCaptured = HandleCapture(startCase, targetCase);
+
+        if (hasCaptured)
+        {
+            // On enregistre la direction pour l'interdire au prochain coup
+            lastMoveDirection = currentMoveDirection;
+
+            // On vérifie si un autre coup est possible
+            if (CanCaptureAgain(piece))
+            {
+                Debug.Log("Prise multiple possible ! Continuez à jouer.");
+                isChaining = true;
+                // On garde la pièce sélectionnée
+                selectedPiece = piece;
+                selectedPiece.SetSelected(true);
+                return; // ON NE CHANGE PAS DE TOUR
+            }
+        }
+
+        EndTurn();
+    }
+
+    private void EndTurn()
+    {
+        isChaining = false;
+        lastMoveDirection = Vector2Int.zero;
 
         selectedPiece.SetSelected(false);
-        selectedPiece = null; // Deselect after move
+        selectedPiece = null;
 
         SwicthTurn();
     }
@@ -157,10 +204,11 @@ public class GameController : MonoBehaviour
     }
 
 
-    private void HandleCapture(Case startCase, Case endCase)
+    private bool HandleCapture(Case startCase, Case endCase)
     {
         int rowDiff = endCase.Row - startCase.Row;
         int colDiff = endCase.Col - startCase.Col;
+        bool hasCaptured = false;
 
         // Verify percussion capture
         List<Piece> percussionCaptured = CheckLineCapture(endCase, rowDiff, colDiff, currentPlayer);
@@ -174,11 +222,17 @@ public class GameController : MonoBehaviour
         if (percussionCaptured.Count > 0)
         {
             RemovePieces(percussionCaptured);
+
+            hasCaptured = true;
         }
         else if (aspirationCaptured.Count > 0)
         {
             RemovePieces(aspirationCaptured);
+
+            hasCaptured = true;
         }
+
+        return hasCaptured;
     }
 
     /// <summary>
@@ -224,6 +278,39 @@ public class GameController : MonoBehaviour
             }
             Destroy(piece.gameObject);
         }
+    }
+
+    /// <summary>
+    /// Check if the piece can capture again in a chaining move.
+    /// </summary>
+    private bool CanCaptureAgain(Piece piece)
+    {
+        Case currentCase = piece.CurrentCase;
+
+        foreach (var neighbor in currentCase.Neighbors)
+        {
+            int rowDiff = neighbor.Row - currentCase.Row;
+            int colDiff = neighbor.Col - currentCase.Col;
+            Vector2Int direction = new Vector2Int(rowDiff, colDiff);
+
+            // Cannot move in the same direction as last move
+            if (direction == lastMoveDirection) 
+                continue;
+
+            if (!neighbor.IsOccupied)
+            {
+
+                List<Piece> percussionCaptured = CheckLineCapture(neighbor, rowDiff, colDiff, piece.Color);
+                List<Piece> aspirationCaptured = CheckLineCapture(currentCase, -rowDiff, -colDiff, piece.Color);
+
+                if (percussionCaptured.Count > 0 || aspirationCaptured.Count > 0)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
  
     private void SwicthTurn()
